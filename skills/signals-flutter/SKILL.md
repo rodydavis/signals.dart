@@ -1,183 +1,67 @@
 ---
 name: signals-flutter
-description: Highly optimized Flutter UI bindings and GPU rendering for reactive signals.
+description: Comprehensive guide and best practices for integrating reactive signals cleanly inside Flutter applications. (v7.1.0)
 ---
 
-# Flutter Reactive Signals Integration
+# signals-flutter API Best Practices & Primitive Definitions
 
-This skill covers optimizing Flutter UI bindings, element-level reactive tracking, and high-frequency rendering utilizing the `signals_flutter` package.
-
-## Related Documentation & Items
-
-### Core Primitives
-| Related File | Description |
-|---|---|
-| [signal.md](core/signal.md) | Standard writeable reactive state primitive containing value accessors, mutation mechanics, and basic custom options. |
-| [computed.md](core/computed.md) | Lazy, memoized read-only derived state signal tracking reactive dependencies dynamically. |
-| [effect.md](core/effect.md) | Synchronous observer managing active subscription loops, dynamic dependency updates, and lifecycle teardown. |
-| [readonly.md](core/readonly.md) | Read-only signal views ensuring unidirectional data access flows. |
-| [batch.md](core/batch.md) | Transactional state mutation blocks optimizing reactive computations and preventing rendering/recompute churn. |
-
-### Asynchronous Operations
-| Related File | Description |
-|---|---|
-| [future_signal.md](async/future_signal.md) | Single-evaluation asynchronous future state representation resolving the double-evaluation issue. |
-| [stream_signal.md](async/stream_signal.md) | Dynamic, lifecycle-safe, self-disposing stream listener mapping to async loading/data/error states. |
-| [async_signal.md](async/async_signal.md) | Unifying async state container mapping loading, success data, and failure error states cleanly. |
-| [computed_async.md](async/computed_async.md) | Composable asynchronous operations built over reactive signals with active race condition protection. |
-| [computed_from.md](async/computed_from.md) | State aggregator signal merging multiple async signals into a single unified result. |
-
-### Reactive Collections
-| Related File | Description |
-|---|---|
-| [list_signal.md](collections/list_signal.md) | Optimized list wrapper proxying standard operations to support element-level reactivity. |
-| [set_signal.md](collections/set_signal.md) | Custom set wrapper ignoring duplicates and notifying on unique mutations. |
-| [map_signal.md](collections/map_signal.md) | Granular map wrapper supporting isolated dictionary element lookup triggers. |
-| [iterable_signal.md](collections/iterable_signal.md) | Iterable wrapper mapping custom lazy traversals to dynamic subscription layers. |
-| [queue_signal.md](collections/queue_signal.md) | Double-ended queue wrapper supporting optimized reactive pipeline structures. |
-
-### Utility Primitives
-| Related File | Description |
-|---|---|
-| [linked_signal.md](utils/linked_signal.md) | Writable computed signals supporting manual override resets and custom equivalence checks. |
-| [tracked_signal.md](utils/tracked_signal.md) | State history wrapper enabling clean out-of-the-box undo/redo mechanisms. |
-| [timer_signal.md](utils/timer_signal.md) | Periodically emitting stopwatch signal with built-in pause, resume, and reset. |
-| [connect.md](utils/connect.md) | Dynamic event connector feeding multiple external data pipelines into single targets. |
-
-### Flutter Widgets
-| Related File | Description |
-|---|---|
-| [signal_builder.md](widgets/signal_builder.md) | Localized subtree rebuilding widget utilizing the named `builder` callback signature. |
-| [signal_widget.md](widgets/signal_widget.md) | Component-level reactive stateless/stateful widgets resolving SignalsMixin deprecations. |
-| [signal_effect.md](widgets/signal_effect.md) | Layout-safe side effect orchestrator mapping trigger events (e.g. snackbars, dialogs, routes) cleanly. |
-| [signal_custom_paint.md](widgets/signal_custom_paint.md) | Ultra-high performance GPU render box bypass painting canvas operations at 120 FPS. |
-
-### Flutter Extensions
-| Related File | Description |
-|---|---|
-| [watch.md](extensions/watch.md) | [DEPRECATED] Legacy context-level watch extension (prefer SignalBuilder or SignalWidget). |
+This guide outlines advanced state management primitives, reactive collections, async features, and value options semantics in `package:signals-flutter` (version `7.1.0`).
 
 ---
 
-## Core Primitives Quick Start Guide
+## 📊 Reactive Primitives Directory
 
-The signals library exposes five core functions which are the building blocks to model any reactive business logic.
+The following table summarizes all available reactive primitives and widgets. Click on any primitive's name to view its detailed documentation, standard usage, and examples.
 
-### 1. `signal(initialValue)`
-Creates a new mutable signal container. You read a signal's value or subscribe to updates by accessing `.value`.
-```dart
-final counter = signal(0);
-print(counter.value); // 0
-counter.value = 1; // Mutates value and schedules dependent updates
-```
-
-#### `.peek()`
-Reads a signal's current value *without* subscribing to its mutations.
-```dart
-final counter = signal(0);
-final logCount = signal(0);
-
-effect(() {
-  print(counter.value);
-  // Read using peek to avoid subscribing/triggering loop
-  logCount.value = logCount.peek() + 1;
-});
-```
-
-### 2. `untracked(fn)`
-Executes a callback that reads signals without subscribing to any of them.
-```dart
-final counter = signal(0);
-final count = signal(0);
-
-effect(() {
-  print(counter.value);
-  count.value = untracked(() => count.value + 1);
-});
-```
-
-### 3. `computed(fn)`
-Combines the values of multiple signals into a lazy, memoized derived signal.
-```dart
-final first = signal('John');
-final last = signal('Doe');
-final fullName = computed(() => '${first.value} ${last.value}');
-print(fullName.value); // John Doe
-```
-
-### 4. `effect(fn)`
-Orchestrates immediate synchronous side effects by running a callback and subscribing to any signals read within it.
-```dart
-final name = signal('Jane');
-final dispose = effect(() => print('Hello $name'));
-dispose(); // Clean up subscription
-```
-
-### 5. `batch(fn)`
-Groups multiple signal writes into a single transaction, executing all dependent computed evaluations and effects exactly once at the end.
-```dart
-final a = signal(0);
-final b = signal(0);
-
-batch(() {
-  a.value = 1;
-  b.value = 2;
-});
-```
+| Primitive | Category | Description |
+| :--- | :--- | :--- |
+| [SignalBuilder](primitives/SignalBuilder.md) | Flutter | Subscribes to a single signal, rebuilding only this local builder block when it changes. |
+| [SignalEffect](primitives/SignalEffect.md) | Flutter | Executes standard Flutter side effects (Snackbars, dialogs) inside widget lifecycles safely. |
 
 ---
 
-## 1. Widget Rebuild Optimization
+## 📦 Parsed Library API Directory
 
-### A. `SignalBuilder` (Preferred)
-Provides localized, context-isolated widget rebuilding. Wrap only the smallest possible widgets in `SignalBuilder` to keep rendering extremely high-performance.
-```dart
-SignalBuilder(
-  builder: (context) => Text('Count: ${counter.value}'),
-)
-```
+The following table summarizes all available classes, functions, and extensions exported by the package. Click on any API's name to view its detailed signature, members, and documentation.
 
-### B. Reactive Component Widgets (`SignalWidget` / `SignalStatefulWidget`)
-In v7, `SignalsMixin` and `BuildContext.watch(context)` are **deprecated** (and will trigger warnings via custom lint rules). Instead of mixins or context extension watches, inherit from `SignalWidget` or `SignalStatefulWidget` for automatic, highly optimized reactive tracking inside standard widget trees:
-
-```dart
-// Reactive Stateless Widget
-class MyWidget extends SignalWidget {
-  const MyWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Text('Count: ${counter.value}');
-  }
-}
-```
-
----
-
-## 2. High-Frequency Rendering (`SignalCustomPaint`)
-
-For ultra-high-frequency drawing driven by signals, bypass Flutter's heavy widget layout/rebuild lifecycle entirely.
-`SignalCustomPaint` and `SignalPainterWidget` write directly to the GPU via `markNeedsPaint()` calls inside custom proxy render boxes:
-
-```dart
-SignalCustomPaint(
-  painter: MySignalPainter(progressSignal),
-  child: Container(),
-)
-```
-
----
-
-## 3. Side Effects in Widget Trees (`SignalEffect`)
-
-Use `SignalEffect` / `SignalListener` to trigger asynchronous side-effects (e.g., showing snackbars, navigation, showing modals) cleanly inside the widget lifecycle.
-```dart
-SignalEffect(
-  callback: (context) {
-    if (errorMessage.value != null) {
-      showDialog(context: context, builder: (_) => Alert(errorMessage.value!));
-    }
-  },
-  child: ChildWidget(),
-)
-```
+| API | Type | Description |
+| :--- | :--- | :--- |
+| [FlutterSignal](api/FlutterSignal.md) | `class` | A mutable, reactive state cell that exposes both standard Signals and Flutter |
+| [signal](api/signal.md) | `function` | Creates a mutable, reactive [FlutterSignal](/types/fluttersignal) initialized with the given value. |
+| [lazySignal](api/lazySignal.md) | `function` | Creates a lazy, mutable [FlutterSignal](/types/fluttersignal) of type T whose value can be assigned later. |
+| [FlutterReadonlySignal](api/FlutterReadonlySignal.md) | `class` | Simple writeable single |
+| [readonly](api/readonly.md) | `function` | Create a new plain readonly signal |
+| [FlutterComputed](api/FlutterComputed.md) | `class` | A read-only reactive signal whose value is automatically computed and cached |
+| [computed](api/computed.md) | `function` | Creates a new [FlutterComputed](/types/fluttercomputed) signal that recalculates its value dynamically |
+| [FlutterReadonlySignalUtils](api/FlutterReadonlySignalUtils.md) | `extension` | Signal extensions for watching value changes on BuildContext. |
+| [SignalValueListenableUtils](api/SignalValueListenableUtils.md) | `extension` | Extension on ValueListenable to seamlessly bridge standard Flutter values to reactive signals. |
+| [valueListenableToSignal](api/valueListenableToSignal.md) | `function` | A global helper function to convert a Flutter ValueListenable to a [ReadonlySignal](/types/readonlysignal). |
+| [SignalValueNotifierUtils](api/SignalValueNotifierUtils.md) | `extension` | Extension on ValueNotifier to seamlessly bridge standard Flutter mutable values to reactive signals. |
+| [valueNotifierToSignal](api/valueNotifierToSignal.md) | `function` | A global helper function to convert a Flutter ValueNotifier to a mutable [Signal](/types/signal). |
+| [SignalWidget](api/SignalWidget.md) | `class` | A reactive StatelessWidget that implicitly tracks and rebuilds on signal changes. |
+| [SignalElement](api/SignalElement.md) | `class` | Element for [SignalWidget](/types/signalwidget) that manages implicit signal subscription and handles dynamic branching. |
+| [SignalStatefulWidget](api/SignalStatefulWidget.md) | `class` | A reactive StatefulWidget that implicitly tracks and rebuilds on signal changes. |
+| [SignalStatefulElement](api/SignalStatefulElement.md) | `class` | Element for [SignalStatefulWidget](/types/signalstatefulwidget) that manages implicit signal subscription and handles dynamic branching. |
+| [SignalBuilder](api/SignalBuilder.md) | `class` | A premium, surgical builder widget that rebuilds locally on signal changes. |
+| [SignalAnimatedBuilder](api/SignalAnimatedBuilder.md) | `class` | A reactive builder widget designed for performance optimizations using child caching. |
+| [SignalEffect](api/SignalEffect.md) | `class` | A widget that enables executing scoped reactive side-effects inline within the widget tree. |
+| [StatelessWidgetConvertWidgetExtension](api/StatelessWidgetConvertWidgetExtension.md) | `extension` | Extension to convert standard Flutter widgets to reactive Signal widgets. |
+| [StatefulWidgetConvertWidgetExtension](api/StatefulWidgetConvertWidgetExtension.md) | `extension` | Extension to convert standard Flutter widgets to reactive Signal stateful widgets. |
+| [StatelessElementConvertExtension](api/StatelessElementConvertExtension.md) | `extension` | Extension to convert standard Flutter elements to their reactive counterparts. |
+| [StatefulElementConvertExtension](api/StatefulElementConvertExtension.md) | `extension` | Extension to convert standard Flutter elements to their reactive counterparts. |
+| [ConvertedSignalWidget](api/ConvertedSignalWidget.md) | `class` | A wrapper [SignalWidget](/types/signalwidget) that wraps a StatelessWidget. |
+| [ConvertedSignalStatefulWidget](api/ConvertedSignalStatefulWidget.md) | `class` | A wrapper [SignalStatefulWidget](/types/signalstatefulwidget) that wraps a StatefulWidget. |
+| [ConvertedSignalStatefulElement](api/ConvertedSignalStatefulElement.md) | `class` | Element for [ConvertedSignalStatefulWidget](/types/convertedsignalstatefulwidget) that overrides the widget getter |
+| [TickerSignal](api/TickerSignal.md) | `class` | Ticker signal used to drive animations and can create animation controllers |
+| [tickerSignal](api/tickerSignal.md) | `function` | Ticker signal used to drive animations and can create animation controllers |
+| [ValueListenableSignalMixin](api/ValueListenableSignalMixin.md) | `class` | ValueListenable implementation for [ReadonlySignal](/types/readonlysignal) |
+| [ValueNotifierSignalMixin](api/ValueNotifierSignalMixin.md) | `class` | ValueNotifier implementation for [Signal](/types/signal) |
+| [SignalProvider](api/SignalProvider.md) | `class` | A premium dependency-injection / state propagation widget that allows passing |
+| [MultiSignalProvider](api/MultiSignalProvider.md) | `class` | A dependency-injection / state propagation widget that allows passing |
+| [SignalCustomPainter](api/SignalCustomPainter.md) | `class` | A premium custom painter that automatically repaints when any observed signal changes, |
+| [SignalCustomPaint](api/SignalCustomPaint.md) | `class` | A high-performance canvas painting widget that subscribes to signals and renders |
+| [RenderSignalCustomPaint](api/RenderSignalCustomPaint.md) | `class` | The RenderObject for [SignalCustomPaint](/types/signalcustompaint) that delegates drawing to [SignalCustomPainter](/types/signalcustompainter). |
+| [RenderSignalProxyBox](api/RenderSignalProxyBox.md) | `class` | A low-level RenderProxyBox that subscribes to multiple reactive signals |
+| [SignalProxyWidget](api/SignalProxyWidget.md) | `class` | A low-level widget wrapper around [RenderSignalProxyBox](/types/rendersignalproxybox) for custom painting / sizing needs. |
+| [SignalPainterWidget](api/SignalPainterWidget.md) | `class` | A high-performance, leaf render-object widget driven by a double progress signal. |
+| [RenderSignalBox](api/RenderSignalBox.md) | `class` | The low-level RenderBox used by [SignalPainterWidget](/types/signalpainterwidget) to directly subscribe to a progress signal and paint. |
