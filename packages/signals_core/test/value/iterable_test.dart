@@ -1,5 +1,4 @@
 import 'package:signals_core/signals_core.dart';
-import 'package:preact_signals/preact_signals.dart';
 import 'package:test/test.dart';
 
 void main() {

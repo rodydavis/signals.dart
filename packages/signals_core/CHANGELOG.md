@@ -1,3 +1,8 @@
+## 7.1.0
+
+### Added
+- **Issue #508**: `signals_core` now exports `SignalEquality` and its subclasses (`SignalStandardEquality`, `SignalIdentityEquality`, `SignalCustomEquality`, `SignalDeepEquality`), so `SignalOptions(equality: ...)` can be used without importing `preact_signals` directly.
+
 ## 7.0.0
 
 ### ⚠️ BREAKING CHANGES
