@@ -6,6 +6,11 @@ export 'src/core/signals.dart';
 export 'package:preact_signals/preact_signals.dart'
     show
         SignalEffectException,
+        SignalEquality,
+        SignalStandardEquality,
+        SignalIdentityEquality,
+        SignalCustomEquality,
+        SignalDeepEquality,
         action,
         action0,
         action1,
