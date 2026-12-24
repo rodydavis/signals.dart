@@ -1,3 +1,8 @@
+## 7.0.1
+
+### Fixed
+- **Issue #507**: Disposing a `FutureSignal` while its future is still pending no longer throws `SignalsWriteAfterDisposeError` when that future later completes or fails. The late result is ignored.
+
 ## 7.0.0
 
 ### ⚠️ BREAKING CHANGES

@@ -183,6 +183,8 @@ class FutureSignal<T> extends AsyncSignal<T> {
 
   @override
   void dispose() {
+    // A future that is still pending must not write to the disposed signal.
+    _currentFuture = null;
     super.dispose();
     _cleanup?.call();
     _depCleanup?.call();

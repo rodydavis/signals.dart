@@ -261,5 +261,43 @@ void main() {
       s.dispose();
       expect(s.disposed, true);
     });
+
+    test('dispose while the future is pending ignores its value', () async {
+      final errors = <Object>[];
+      await runZonedGuarded(
+        () async {
+          final pending = Completer<int>();
+          final s = futureSignal(() => pending.future);
+          expect(s.value.isLoading, true);
+
+          s.dispose();
+          pending.complete(42);
+          await Future<void>.delayed(Duration.zero);
+
+          expect(s.disposed, true);
+        },
+        (error, _) => errors.add(error),
+      );
+      expect(errors, isEmpty);
+    });
+
+    test('dispose while the future is pending ignores its error', () async {
+      final errors = <Object>[];
+      await runZonedGuarded(
+        () async {
+          final pending = Completer<int>();
+          final s = futureSignal(() => pending.future);
+          expect(s.value.isLoading, true);
+
+          s.dispose();
+          pending.completeError(Exception('late'));
+          await Future<void>.delayed(Duration.zero);
+
+          expect(s.disposed, true);
+        },
+        (error, _) => errors.add(error),
+      );
+      expect(errors, isEmpty);
+    });
   });
 }
