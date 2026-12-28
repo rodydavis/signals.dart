@@ -2,7 +2,15 @@ import 'package:signals_core/signals_core.dart';
 import 'package:test/test.dart';
 
 // A mock store for testing
-class MockStore extends SignalsInMemoryKeyValueStore {}
+class MockStore extends SignalsInMemoryKeyValueStore {
+  int writes = 0;
+
+  @override
+  Future<void> setItem(String key, String value) {
+    writes++;
+    return super.setItem(key, value);
+  }
+}
 
 enum TestEnum { a, b, c }
 
@@ -15,6 +23,50 @@ void main() {
   });
 
   group('Persisted Signals', () {
+    group('saving', () {
+      test('set() persists the value', () async {
+        final signal = PersistedIntSignal(0, 'set_key');
+        await signal.init();
+
+        expect(signal.set(42), true);
+        await Future.delayed(Duration.zero);
+        expect(await store.getItem('set_key'), '42');
+
+        final signal2 = PersistedIntSignal(0, 'set_key');
+        await signal2.init();
+        expect(signal2.value, 42);
+      });
+
+      test('set() reports whether the value changed', () async {
+        final signal = PersistedIntSignal(0, 'set_result_key');
+        await signal.init();
+
+        expect(signal.set(1), true);
+        expect(signal.set(1), false);
+        expect(signal.set(1, force: true), true);
+      });
+
+      test('the value setter writes to the store once', () async {
+        final signal = PersistedIntSignal(0, 'setter_key');
+        await signal.init();
+
+        signal.value = 1;
+        await Future.delayed(Duration.zero);
+        expect(await store.getItem('setter_key'), '1');
+        expect(store.writes, 1);
+      });
+
+      test('loading does not write to the store', () async {
+        store.store['load_key'] = '7';
+        final signal = PersistedIntSignal(0, 'load_key');
+        await signal.init();
+        await Future.delayed(Duration.zero);
+
+        expect(signal.value, 7);
+        expect(store.writes, 0);
+      });
+    });
+
     group('PersistedBoolSignal', () {
       test('it should persist a bool value', () async {
         final signal = PersistedBoolSignal(true, 'bool_key');

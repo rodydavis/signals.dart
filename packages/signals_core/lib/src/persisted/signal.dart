@@ -100,7 +100,7 @@ class PersistedSignal<T> extends Signal<T> with PersistedSignalMixin<T> {
 ///
 /// By mixing in `PersistedSignalMixin<T>` on a `Signal<T>` subclass, the signal
 /// will automatically retrieve its stored state on boot and save its state whenever
-/// `.value` is mutated.
+/// `.value` is mutated or [set] is called.
 ///
 /// Classes mixing in `PersistedSignalMixin<T>` must implement:
 /// - [key]: A unique identifier string for the key-value database.
@@ -126,7 +126,8 @@ mixin PersistedSignalMixin<T> on Signal<T> {
   /// Initializes the signal by loading the value from the store.
   Future<void> init() async {
     try {
-      super.value = await load();
+      // Call the parent directly so the loaded value isn't saved again.
+      super.set(await load());
     } catch (e) {
       rethrow;
     } finally {
@@ -140,10 +141,14 @@ mixin PersistedSignalMixin<T> on Signal<T> {
     return super.value;
   }
 
+  /// Sets the value and saves it to the store.
+  ///
+  /// The [value] setter goes through this method too.
   @override
-  set value(T value) {
-    super.value = value;
-    save(value).ignore();
+  bool set(T val, {bool force = false}) {
+    final updated = super.set(val, force: force);
+    save(val).ignore();
+    return updated;
   }
 
   /// Loads the value from the store.
