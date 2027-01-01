@@ -1,3 +1,8 @@
+## 7.0.1
+
+### Fixed
+- **Issue #513**: Calling `set()` on a persisted signal now saves the value to the store, the same as assigning `.value`.
+
 ## 7.0.0
 
 ### ⚠️ BREAKING CHANGES
